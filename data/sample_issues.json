@@ -1,0 +1,44 @@
+[
+  {
+    "title": "Kafka consumer lag spikes under high load",
+    "technology": "Kafka",
+    "label": "performance",
+    "issue_count": 17,
+    "date_key": "2025-11-08"
+  },
+  {
+    "title": "Spark executor lost after job failure",
+    "technology": "Spark",
+    "label": "stability",
+    "issue_count": 9,
+    "date_key": "2025-11-08"
+  },
+  {
+    "title": "Cassandra write timeout on large batch insert",
+    "technology": "Cassandra",
+    "label": "timeout",
+    "issue_count": 5,
+    "date_key": "2025-11-08"
+  },
+  {
+    "title": "NiFi processor backpressure reached",
+    "technology": "NiFi",
+    "label": "flow_control",
+    "issue_count": 12,
+    "date_key": "2025-11-08"
+  },
+  {
+    "title": "Elasticsearch indexing latency increased",
+    "technology": "Elasticsearch",
+    "label": "performance",
+    "issue_count": 7,
+    "date_key": "2025-11-08"
+  },
+  {
+    "title": "Grafana dashboard failed to refresh metrics",
+    "technology": "Grafana",
+    "label": "ui_bug",
+    "issue_count": 3,
+    "date_key": "2025-11-08"
+  }
+]

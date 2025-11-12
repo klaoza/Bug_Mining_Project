@@ -1,0 +1,42 @@
+[
+  {
+    "id": "1001",
+    "title": "Flask application crashes with ImportError",
+    "body": "Getting exception when importing Flask module, application fails to start",
+    "user": "testuser1",
+    "labels": [
+      "bug"
+    ],
+    "state": "open",
+    "created_at": "2025-01-15T10:00:00Z",
+    "technologie": "Flask",
+    "url": "https://github.com/test/repo1/issues/1001"
+  },
+  {
+    "id": "1002",
+    "title": "SQL injection vulnerability in Django admin",
+    "body": "Found critical SQL injection in admin authentication bypass",
+    "user": "security_researcher",
+    "labels": [
+      "security",
+      "vulnerability"
+    ],
+    "state": "open",
+    "created_at": "2025-01-15T11:00:00Z",
+    "technologie": "Django",
+    "url": "https://github.com/test/repo2/issues/1002"
+  },
+  {
+    "id": "1003",
+    "title": "React component rendering error",
+    "body": "Component crashes with undefined error on page load",
+    "user": "frontend_dev",
+    "labels": [
+      "bug"
+    ],
+    "state": "open",
+    "created_at": "2025-01-15T12:00:00Z",
+    "technologie": "React",
+    "url": "https://github.com/test/repo3/issues/1003"
+  }
+]

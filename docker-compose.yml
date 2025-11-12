@@ -1,0 +1,356 @@
+# version: "3.9"
+
+# services:
+#   # ==========================================
+#   # CASSANDRA SERVICE
+#   # ==========================================
+#   cassandra:
+#     image: cassandra:4.1
+#     container_name: cassandra
+#     ports:
+#       - "9042:9042"
+#       - "7000:7000"
+#     environment:
+#       - CASSANDRA_CLUSTER_NAME=TestCluster
+#       - CASSANDRA_DC=datacenter1
+#       - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+#       - MAX_HEAP_SIZE=512M
+#       - HEAP_NEWSIZE=100M
+#     volumes:
+#       - ./data:/data
+#       - ./app:/app
+#       - cassandra_data:/var/lib/cassandra
+#       - ./scripts:/scripts
+#     networks:
+#       - hadoop
+#     healthcheck:
+#       test: ["CMD-SHELL", "cqlsh -e 'describe cluster'"]
+#       interval: 30s
+#       timeout: 10s
+#       retries: 5
+#     deploy:
+#       resources:
+#         limits:
+#           memory: 1G
+#         reservations:
+#           memory: 512M
+
+#   # ==========================================
+#   # ZOOKEEPER (for Kafka)
+#   # ==========================================
+#   zookeeper:
+#     image: confluentinc/cp-zookeeper:7.6.0
+#     container_name: zookeeper
+#     environment:
+#       ZOOKEEPER_CLIENT_PORT: 2181
+#       ZOOKEEPER_TICK_TIME: 2000
+#     ports:
+#       - "2181:2181"
+#     networks:
+#       - hadoop
+
+#   # ==========================================
+#   # KAFKA
+#   # ==========================================
+#   kafka:
+#     image: confluentinc/cp-kafka:7.6.0
+#     container_name: kafka
+#     depends_on:
+#       - zookeeper
+#     environment:
+#       KAFKA_BROKER_ID: 1
+#       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+#       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+#       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+#     ports:
+#       - "9092:9092"
+#     volumes:
+#       - ./data:/data
+#     networks:
+#       - hadoop
+
+#   # ==========================================
+#   # HADOOP NAMENODE
+#   # ==========================================
+#   namenode:
+#     image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+#     container_name: namenode
+#     environment:
+#       CLUSTER_NAME: test
+#       CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+#     ports:
+#       - "9870:9870"
+#       - "9000:9000"
+#     volumes:
+#       - namenode_data:/hadoop/dfs/name
+#       - ./data:/data
+#     networks:
+#       - hadoop
+
+#   # ==========================================
+#   # HADOOP DATANODE
+#   # ==========================================
+#   datanode:
+#     image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+#     container_name: datanode
+#     depends_on:
+#       - namenode
+#     environment:
+#       CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+#     volumes:
+#       - datanode_data:/hadoop/dfs/data
+#       - ./data:/data
+#     networks:
+#       - hadoop
+
+#   # ==========================================
+#   # SPARK MASTER (INCREASED MEMORY)
+#   # ==========================================
+#   spark-master:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile.spark
+#     container_name: spark-master
+#     command:
+#       ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master",
+#        "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+#     environment:
+#       PYSPARK_PYTHON: python3.9
+#       PYSPARK_DRIVER_PYTHON: python3.9
+#       SPARK_DRIVER_MEMORY: 1g
+#       SPARK_EXECUTOR_MEMORY: 1g
+#     ports:
+#       - "8080:8080"
+#       - "7077:7077"
+#       - "4040:4040"
+#     volumes:
+#       - ./scripts:/opt/spark/app
+#       - ./data:/data
+#     networks:
+#       - hadoop
+#     depends_on:
+#       - cassandra
+#     deploy:
+#       resources:
+#         limits:
+#           memory: 2G
+#         reservations:
+#           memory: 1G
+
+#   # ==========================================
+#   # SPARK WORKER (INCREASED MEMORY)
+#   # ==========================================
+#   spark-worker:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile.spark
+#     container_name: spark-worker
+#     command:
+#       ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker",
+#        "spark://spark-master:7077", "--memory", "1g", "--cores", "1"]
+#     environment:
+#       PYSPARK_PYTHON: python3.9
+#       PYSPARK_DRIVER_PYTHON: python3.9
+#       SPARK_WORKER_MEMORY: 1g
+#       SPARK_WORKER_CORES: 1
+#     depends_on:
+#       - spark-master
+#     volumes:
+#       - ./scripts:/opt/spark/app
+#       - ./data:/data
+#     networks:
+#       - hadoop
+#     deploy:
+#       resources:
+#         limits:
+#           memory: 2G
+#         reservations:
+#           memory: 1G
+
+#   # ==========================================
+#   # BATCH INGESTION CONTAINER
+#   # ==========================================
+#   batch-ingestion:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     container_name: batch-ingestion
+#     working_dir: /app
+#     command: ["sleep", "infinity"]
+#     depends_on:
+#       - spark-master
+#       - namenode
+#       - cassandra
+#     environment:
+#       PYSPARK_PYTHON: python3.9
+#       PYSPARK_DRIVER_PYTHON: python3.9
+#     volumes:
+#       - ./scripts:/app
+#       - ./data:/data
+#     networks:
+#       - hadoop
+
+# # ==========================================
+# # VOLUMES & NETWORK
+# # ==========================================
+# volumes:
+#   cassandra_data:
+#   namenode_data:
+#   datanode_data:
+
+# networks:
+#   hadoop:
+#     driver: bridge
+version: "3.9"
+
+services:
+  # ==========================================
+  # CASSANDRA
+  # ==========================================
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra
+    ports:
+      - "9042:9042"
+    environment:
+      - MAX_HEAP_SIZE=512M
+      - HEAP_NEWSIZE=100M
+    volumes:
+      - ./data:/data
+      - cassandra_data:/var/lib/cassandra
+    networks:
+      - hadoop
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # ==========================================
+  # ZOOKEEPER
+  # ==========================================
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - hadoop
+
+  # ==========================================
+  # KAFKA
+  # ==========================================
+    # ==========================================
+  # KAFKA
+  # ==========================================
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports:
+      - "9092:9092"
+    volumes:
+      - ./data:/data
+    networks:
+      - hadoop
+    dns:                     # 🟢 Add this block
+      - 8.8.8.8
+      - 1.1.1.1
+
+  # ==========================================
+  # SPARK MASTER
+  # ==========================================
+  spark-master:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    container_name: spark-master
+    command:
+      ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master",
+       "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+    environment:
+      PYSPARK_PYTHON: python3.9
+      PYSPARK_DRIVER_PYTHON: python3.9
+      SPARK_DRIVER_MEMORY: 1g
+      SPARK_EXECUTOR_MEMORY: 1g
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+      - "4040:4040"
+    volumes:
+      - ./scripts/github:/opt/spark/app
+      - ./data:/data
+    networks:
+      - hadoop
+    depends_on:
+      - cassandra
+    dns:                     # 🟢 Add this block
+      - 8.8.8.8
+      - 1.1.1.1
+
+
+  # ==========================================
+  # SPARK WORKER (INCREASED MEMORY)
+  # ==========================================
+  spark-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    container_name: spark-worker
+    command:
+      ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker",
+       "spark://spark-master:7077", "--memory", "1g", "--cores", "1"]
+    environment:
+      PYSPARK_PYTHON: python3.9
+      PYSPARK_DRIVER_PYTHON: python3.9
+      SPARK_WORKER_MEMORY: 1g
+      SPARK_WORKER_CORES: 1
+    depends_on:
+      - spark-master
+    volumes:
+      - ./scripts/github:/opt/spark/app
+      - ./data:/data
+    networks:
+      - hadoop
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+
+  # ==========================================
+  # PYTHON CLIENT (for kafka producer)
+  # ==========================================
+  python-client:
+    image: python:3.9-slim
+    container_name: python-client
+    command: sleep infinity
+    volumes:
+      - ./scripts:/app
+      - ./data:/data
+    working_dir: /app
+    networks:
+      - hadoop
+    depends_on:
+      - kafka
+      - cassandra
+
+volumes:
+  cassandra_data:
+
+networks:
+  hadoop:
+    driver: bridge
+

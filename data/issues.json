@@ -1,0 +1,98 @@
+[
+  {
+    "id": "issue-001",
+    "title": "Database connection timeout in production environment",
+    "body": "Our PostgreSQL database keeps timing out after 30 seconds. Connection pool exhausted error appears in logs. Affecting all API endpoints that query user data.",
+    "technology": "PostgreSQL",
+    "url": "https://github.com/company/backend/issues/1247",
+    "created_at": "2025-11-08T14:23:45Z"
+  },
+  {
+    "id": "issue-002",
+    "title": "React component crashes on null props",
+    "body": "UserProfile component throws TypeError when user.avatar is null. Need to add proper null checking before rendering image element.",
+    "technology": "React",
+    "url": "https://github.com/company/frontend/issues/892",
+    "created_at": "2025-11-08T15:10:22Z"
+  },
+  {
+    "id": "issue-003",
+    "title": "Memory leak in Node.js event listeners",
+    "body": "Server memory usage grows continuously. EventEmitter listeners not being removed properly. After 6 hours uptime, server uses 8GB RAM.",
+    "technology": "Node.js",
+    "url": "https://github.com/company/api-server/issues/445",
+    "created_at": "2025-11-08T16:05:33Z"
+  },
+  {
+    "id": "issue-004",
+    "title": "SQL injection vulnerability in admin panel",
+    "body": "CRITICAL: Admin search functionality vulnerable to SQL injection. User input not sanitized before query execution. Immediate patch required.",
+    "technology": "Django",
+    "url": "https://github.com/company/admin-portal/issues/78",
+    "created_at": "2025-11-08T17:42:11Z"
+  },
+  {
+    "id": "issue-005",
+    "title": "Docker container fails to start on ARM architecture",
+    "body": "Base image incompatible with Apple M1/M2 chips. Build process completes but container exits immediately with platform error.",
+    "technology": "Docker",
+    "url": "https://github.com/company/devops/issues/321",
+    "created_at": "2025-11-08T18:30:00Z"
+  },
+  {
+    "id": "issue-006",
+    "title": "Kafka consumer lag increasing exponentially",
+    "body": "Consumer group falling behind by 2 million messages. Processing rate dropped from 10k/sec to 500/sec. No error logs visible.",
+    "technology": "Kafka",
+    "url": "https://github.com/company/streaming/issues/156",
+    "created_at": "2025-11-09T09:15:44Z"
+  },
+  {
+    "id": "issue-007",
+    "title": "Authentication token expiration not handled",
+    "body": "Mobile app crashes when JWT expires. No refresh token logic implemented. Users forced to logout and login again.",
+    "technology": "Flutter",
+    "url": "https://github.com/company/mobile-app/issues/623",
+    "created_at": "2025-11-09T10:22:17Z"
+  },
+  {
+    "id": "issue-008",
+    "title": "Elasticsearch query performance degradation",
+    "body": "Search queries taking 15+ seconds for simple text matches. Index size 500GB with 100M documents. Need optimization strategy.",
+    "technology": "Elasticsearch",
+    "url": "https://github.com/company/search-service/issues/234",
+    "created_at": "2025-11-09T11:08:55Z"
+  },
+  {
+    "id": "issue-009",
+    "title": "Redis cache inconsistency after failover",
+    "body": "After Redis master failover, cached data out of sync with database. Some users see stale data for 20+ minutes.",
+    "technology": "Redis",
+    "url": "https://github.com/company/cache-layer/issues/89",
+    "created_at": "2025-11-09T12:45:30Z"
+  },
+  {
+    "id": "issue-010",
+    "title": "Kubernetes pod continuously restarting",
+    "body": "Payment-service pod in CrashLoopBackOff state. Liveness probe failing. No clear error in container logs.",
+    "technology": "Kubernetes",
+    "url": "https://github.com/company/k8s-configs/issues/412",
+    "created_at": "2025-11-09T13:33:22Z"
+  },
+  {
+    "id": "issue-011",
+    "title": "Missing technology field example",
+    "body": "This issue is missing the technology field to test validation logic",
+    "technology": null,
+    "url": "https://github.com/company/test/issues/999",
+    "created_at": "2025-11-09T14:00:00Z"
+  },
+  {
+    "id": null,
+    "title": "Missing ID example",
+    "body": "This record has no ID to test invalid record detection",
+    "technology": "Testing",
+    "url": "https://github.com/company/test/issues/998",
+    "created_at": "2025-11-09T14:05:00Z"
+  }
+]

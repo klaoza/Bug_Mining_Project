@@ -1,0 +1,84 @@
+version: "3.8"
+
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    hostname: namenode
+    environment:
+      - CLUSTER_NAME=hdfs_cluster
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
+      - HDFS_CONF_dfs_namenode_rpc-address=namenode:8020
+      - HDFS_CONF_dfs_namenode_http-address=namenode:9870
+
+    ports:
+      - "9870:9870"
+      - "8020:8020"
+
+    volumes:
+      - hadoop_namenode:/hadoop/dfs/name
+    networks:
+      - hadoop
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9870"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode
+    hostname: datanode
+    environment:
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
+      - HDFS_CONF_dfs_datanode_address=datanode:9866
+      - HDFS_CONF_dfs_datanode_http-address=datanode:9864
+      - HDFS_CONF_dfs_datanode_hostname=datanode
+
+    ports:
+      - "9864:9864"
+    volumes:
+      - hadoop_datanode:/hadoop/dfs/data
+    networks:
+      - hadoop
+
+
+
+  # ==============================
+  # Elasticsearch
+  # ==============================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.1
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    networks:
+      - existing_hadoop
+
+  # ==============================
+  # Kibana
+  # ==============================
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.1
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    networks:
+      - existing_hadoop
+
+volumes:
+  hadoop_namenode:
+  hadoop_datanode:
+
+networks:
+  existing_hadoop:
+    name: cassandra-spark-test_hadoop
+    external: true
+  hadoop:
+    driver: bridge

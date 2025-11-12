@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  # --------------------------------------------------------
+  # Spark Master metrics
+  # --------------------------------------------------------
+  - job_name: 'spark'
+    metrics_path: /metrics/prometheus
+    static_configs:
+      - targets: ['spark-master:4040']
+  
+
+  # --------------------------------------------------------
+  # Kafka metrics (requires JMX exporter)
+  # --------------------------------------------------------
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka:7071']
+
+  # --------------------------------------------------------
+  # Cassandra metrics (requires JMX exporter)
+  # --------------------------------------------------------
+  - job_name: 'cassandra'
+    static_configs:
+      - targets: ['cassandra:7070']
+
+  # --------------------------------------------------------
+  # Node/Docker metrics (optional)
+  # --------------------------------------------------------
+  - job_name: 'docker'
+    static_configs:
+      - targets: ['cadvisor:8080']

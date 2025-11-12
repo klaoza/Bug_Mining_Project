@@ -1,0 +1,12 @@
+# Core
+pyspark==3.5.1
+kafka-python==2.0.2
+requests==2.31.0
+elasticsearch==8.12.0
+cassandra-driver==3.29.0
+pandas==2.2.2
+numpy==1.26.4
+
+# Optional utilities
+python-dotenv==1.0.1   # for .env token loading
+pyarrow==15.0.2        # for Parquet & Spark I/O optimization
